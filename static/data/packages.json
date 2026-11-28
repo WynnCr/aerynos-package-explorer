@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-28T07:58:19.718Z",
+  "generatedAt": "2026-11-28T16:56:47.584Z",
   "totalCount": 1982,
   "repoUrl": "https://github.com/aerynOS/recipes",
-  "commitSha": "da147f69d982e5edc48f0778ba7e26bec59308f0",
+  "commitSha": "946b8a38d482f88429c4146c01c84bb503ee9e45",
   "channelStats": {
     "volatileCount": 6222,
     "unstableCount": 6207,
@@ -2051,8 +2051,8 @@
     },
     {
       "name": "bat",
-      "version": "0.26.1",
-      "release": 4,
+      "version": "0.27.0",
+      "release": 5,
       "homepage": "https://github.com/sharkdp/bat",
       "summary": "A cat(1) clone with wings",
       "description": "A cat(1) clone with syntax highlighting and Git integration.",
@@ -9666,8 +9666,8 @@
     },
     {
       "name": "fastfetch",
-      "version": "2.71.0",
-      "release": 31,
+      "version": "2.72.0",
+      "release": 32,
       "homepage": "https://github.com/fastfetch-cli/fastfetch",
       "summary": "Fastfetch is a system information tool",
       "description": "Fastfetch is a system information tool written in C that displays information about your operating system, software and hardware.",
@@ -9764,8 +9764,8 @@
     },
     {
       "name": "fcitx5",
-      "version": "5.1.23",
-      "release": 4,
+      "version": "5.1.24",
+      "release": 5,
       "homepage": "https://github.com/fcitx/fcitx5",
       "summary": "Fcitx 5 is a generic input method framework released under LGPL-2.1+",
       "description": "Fcitx 5 is a generic input method framework released under LGPL-2.1+.",
@@ -9809,8 +9809,8 @@
     },
     {
       "name": "fcitx5-chinese-addons",
-      "version": "5.1.15",
-      "release": 3,
+      "version": "5.1.16",
+      "release": 4,
       "homepage": "https://github.com/fcitx/fcitx5-chinese-addons",
       "summary": "Addons related to Chinese, including IME previous bundled inside fcitx4",
       "description": "This provides pinyin and table input method support for fcitx5",
@@ -9842,8 +9842,8 @@
     },
     {
       "name": "fcitx5-configtool",
-      "version": "5.1.16",
-      "release": 5,
+      "version": "5.1.17",
+      "release": 6,
       "homepage": "https://github.com/fcitx/fcitx5-configtool",
       "summary": "fcitx5-configtool is a Qt-based GUI tool that provides a user-friendly configuration interface for Fcitx 5",
       "description": "fcitx5-configtool is a Qt-based GUI tool that provides a user-friendly configuration interface for Fcitx 5. It has two different implementations: one based on QWidget, which can be accessed via fcitx5-config-qt, and the other based on KCM/Kirigami2, which can be found in Plasma systemsettings.",
@@ -9890,8 +9890,8 @@
     },
     {
       "name": "fcitx5-gtk",
-      "version": "5.1.7",
-      "release": 2,
+      "version": "5.1.8",
+      "release": 3,
       "homepage": "https://github.com/fcitx/fcitx5-gtk",
       "summary": "gtk im module and glib based dbus client library",
       "description": "gtk im module and glib based dbus client library",
@@ -9963,8 +9963,8 @@
     },
     {
       "name": "fcitx5-m17n",
-      "version": "5.1.8",
-      "release": 3,
+      "version": "5.1.9",
+      "release": 4,
       "homepage": "https://github.com/fcitx/fcitx5-m17n",
       "summary": "Wrapper for m17n input method engine",
       "description": "Wrap the m17n input method engine into a fcitx input method.",
@@ -10013,8 +10013,8 @@
     },
     {
       "name": "fcitx5-qt",
-      "version": "5.1.16",
-      "release": 6,
+      "version": "5.1.17",
+      "release": 7,
       "homepage": "https://github.com/fcitx/fcitx5-qt",
       "summary": "Qt library and IM module for fcitx5",
       "description": "Qt library and IM module for fcitx5",
@@ -10042,8 +10042,8 @@
     },
     {
       "name": "fcitx5-rime",
-      "version": "5.1.16",
-      "release": 2,
+      "version": "5.1.17",
+      "release": 3,
       "homepage": "https://github.com/fcitx/fcitx5-rime",
       "summary": "Rime (中州韵) support for fcitx5",
       "description": "RIME(中州韻輸入法引擎) is mainly a Traditional Chinese input method engine.",
@@ -10850,8 +10850,8 @@
     },
     {
       "name": "flex",
-      "version": "2.7.10",
-      "release": 18,
+      "version": "2.7.11",
+      "release": 19,
       "homepage": "https://westes.github.io/flex/",
       "summary": "The Fast Lexical Analyzer",
       "description": "The Fast Lexical Analyzer",
@@ -29920,8 +29920,8 @@
     },
     {
       "name": "libime",
-      "version": "1.1.17",
-      "release": 2,
+      "version": "1.1.18",
+      "release": 3,
       "homepage": "https://github.com/fcitx/libime",
       "summary": "A library to support generic input method implementation",
       "description": "A library to support generic input method implementation",
@@ -32457,8 +32457,8 @@
     },
     {
       "name": "librime-data",
-      "version": "0.0.0.20260826",
-      "release": 1,
+      "version": "0.0.0.20261121",
+      "release": 2,
       "homepage": "https://rime.im/",
       "summary": "Rime input schema",
       "description": "Preset data for Rime input method engines. The base librime-data package\nprovides the rime-prelude configuration files, whilst each schema subpackage\nships its own dictionaries, schemas and pre-compiled caches.",
@@ -37726,8 +37726,8 @@
     },
     {
       "name": "m17n-db",
-      "version": "1.8.15",
-      "release": 2,
+      "version": "1.8.19",
+      "release": 3,
       "homepage": "https://www.nongnu.org/m17n/",
       "summary": "Multilingual text processing library (database)",
       "description": "Multilingual text processing library (database)",
@@ -37739,7 +37739,6 @@
       "rawUrl": "https://raw.githubusercontent.com/aerynOS/recipes/main/m/m17n-db/stone.yaml",
       "builddeps": [
         "binary(bison)",
-        "binary(objdump)",
         "binary(zstdcat)",
         "gettext-devel"
       ],
@@ -37748,8 +37747,8 @@
     },
     {
       "name": "m17n-lib",
-      "version": "1.8.6",
-      "release": 2,
+      "version": "1.8.7",
+      "release": 3,
       "homepage": "https://www.nongnu.org/m17n/",
       "summary": "Multilingual text processing library",
       "description": "Multilingual text processing library",
@@ -37761,7 +37760,6 @@
       "rawUrl": "https://raw.githubusercontent.com/aerynOS/recipes/main/m/m17n-lib/stone.yaml",
       "builddeps": [
         "binary(bison)",
-        "binary(objdump)",
         "pkgconfig(fontconfig)",
         "pkgconfig(freetype2)",
         "pkgconfig(fribidi)",
