@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Package } from '$lib/data/types';
+  import { packageStore } from '$lib/stores/packages.svelte';
   import { compareStore } from '$lib/stores/compare.svelte';
   import { highlightMatches } from '$lib/utils/search';
   import { formatDomain, installCommand, getBinaryPackages, getDefaultBinaryPackage } from '$lib/utils/format';
@@ -35,6 +36,11 @@
     }
     selectedBinary = def;
   });
+
+  // Warm the details file for this package's letter so its page opens without a "Loading…" flash.
+  function prefetch() {
+    packageStore.loadDetails(pkg).catch(() => {});
+  }
 
   let copied = $state(false);
   let isCompared = $derived(compareStore.has(pkg.name));
@@ -95,7 +101,7 @@
   <article class="flex flex-col gap-1 border-b border-line py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
     <div class="min-w-0">
       <div class="flex flex-wrap items-baseline gap-x-3">
-        <a href="#/package/{pkg.name}" class="font-mono font-medium hover:text-accent">{@html highlightMatches(pkg.name, searchQuery)}</a>
+        <a href="#/package/{pkg.name}" class="font-mono font-medium hover:text-accent" onmouseenter={prefetch} onfocus={prefetch}>{@html highlightMatches(pkg.name, searchQuery)}</a>
         <span
           class="font-mono text-sm text-muted"
           title="Version from stone.yaml on the main branch. The unstable stream may still ship an older one."
@@ -117,7 +123,7 @@
   <article class="flex flex-col justify-between gap-3 rounded border border-line bg-surface p-4">
     <div class="min-w-0 space-y-1">
       <div class="flex flex-wrap items-baseline gap-x-3">
-        <a href="#/package/{pkg.name}" class="font-mono font-medium hover:text-accent">{@html highlightMatches(pkg.name, searchQuery)}</a>
+        <a href="#/package/{pkg.name}" class="font-mono font-medium hover:text-accent" onmouseenter={prefetch} onfocus={prefetch}>{@html highlightMatches(pkg.name, searchQuery)}</a>
         <span
           class="font-mono text-sm text-muted"
           title="Version from stone.yaml on the main branch. The unstable stream may still ship an older one."

@@ -299,7 +299,7 @@
         <h1 class="font-mono text-2xl font-semibold">{pkg.name}</h1>
         <span
           class="font-mono text-muted"
-          title="Version from stone.yaml on the main branch. The unstable stream may still ship an older one."
+          title="Version from stone.yaml on the main branch. See below for what the unstable stream ships."
         >{pkg.version}-{pkg.release}</span>
         <ChannelBadge channel={pkg.channel} size="md" />
       </div>
@@ -364,8 +364,16 @@
         {/if}
 
         <p class="text-sm text-muted">
-          The version above comes from the recipe on <code>main</code>. The unstable stream may still ship an
-          older build until maintainers tag and promote it.
+          {#if pkg.unstableVersion && pkg.unstableVersion !== `${pkg.version}-${pkg.release}`}
+            The recipe on <code>main</code> is at <span class="font-mono">{pkg.version}-{pkg.release}</span>, but the
+            unstable stream, which moss installs from by default, ships
+            <span class="font-mono text-fg">{pkg.unstableVersion}</span>.
+          {:else if pkg.unstableVersion}
+            Same version as the unstable stream, which moss installs from by default.
+          {:else}
+            The version above comes from the recipe on <code>main</code>. The unstable stream may still ship an
+            older build until maintainers tag and promote it.
+          {/if}
         </p>
       {/if}
     </section>

@@ -5,11 +5,13 @@
   "license": "WTFPL",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/ensure-data.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "generate-index": "tsx scripts/generate-index.ts",
     "test-parser": "tsx scripts/test-parser.ts",
+    "test": "tsx scripts/test-parser.ts && python3 scripts/test_stone_index.py",
     "check": "svelte-check --tsconfig ./tsconfig.app.json",
     "validate-dataset": "tsx scripts/validate-dataset.ts"
   },

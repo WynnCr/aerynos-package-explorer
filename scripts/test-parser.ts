@@ -7,7 +7,11 @@
  */
 
 import { load as parseYaml } from 'js-yaml';
-import { parseStoneYaml, inferCategory, splitPackage } from './generate-index.js';
+import { writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { parseSearchState, serializeSearchState } from '../src/lib/utils/urlState.js';
+import { parseStoneYaml, inferCategory, splitPackage, loadCategoryOverrides } from './generate-index.js';
 
 // ============================================================
 // Minimal test harness
@@ -319,6 +323,31 @@ section('inferCategory');
   check('font-x → Fonts', inferCategory(mk('font-x', 'Sans')), 'Fonts');
   check('summary word, not substring', inferCategory(mk('zzz', 'A fontaine of nonsense')), 'Other');
   check('description is ignored', inferCategory({ ...mk('zzz', 'Frobnicates'), description: 'a video game about fonts' }), 'Other');
+}
+
+section('category overrides');
+{
+  const write = (name: string, body: string) => {
+    const path = join(tmpdir(), `overrides-${process.pid}-${name}.yaml`);
+    writeFileSync(path, body);
+    return path;
+  };
+  const good = loadCategoryOverrides(write('good', 'Utilities:\n  - aha\nLibraries:\n  - icu\n'));
+  check('overrides map recipe to category', [good.get('aha'), good.get('icu')], ['Utilities', 'Libraries']);
+  const throws = (path: string) => { try { loadCategoryOverrides(path); return false; } catch { return true; } };
+  checkTruthy('unknown category throws', throws(write('bad-cat', 'Nonsense:\n  - aha\n')));
+  checkTruthy('recipe listed twice throws', throws(write('dup', 'Utilities:\n  - aha\nLibraries:\n  - aha\n')));
+  const real = loadCategoryOverrides();
+  checkTruthy('the real overrides file loads', real.size > 100);
+}
+
+section('url search state');
+{
+  const state = parseSearchState('?q=wayland%20tools&category=Desktop&channel=unstable&sort=name-desc&bogus=1');
+  check('parses query, filters, sort', [state.query, state.filters, state.sort], ['wayland tools', { category: 'Desktop', channel: 'unstable' }, 'name-desc']);
+  check('round trip', parseSearchState(serializeSearchState(state)), state);
+  check('defaults serialize to nothing', serializeSearchState({ query: '  ', filters: { channel: 'all' }, sort: 'relevance' }), '');
+  check('bad sort falls back', parseSearchState('sort=recently-added').sort, 'relevance');
 }
 
 section('splitPackage');
