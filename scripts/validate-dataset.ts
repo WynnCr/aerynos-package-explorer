@@ -14,7 +14,7 @@ const fail = (msg: string) => problems.push(msg);
 const index: PackageIndex = JSON.parse(readFileSync(join(root, 'static/data/packages.json'), 'utf-8'));
 
 if (index.totalCount !== index.packages.length) fail(`totalCount ${index.totalCount} != packages.length ${index.packages.length}`);
-if (index.packages.length < 500) fail(`only ${index.packages.length} packages; the real repo has well over 1000`);
+if (index.packages.length < 1000) fail(`only ${index.packages.length} packages; the real repo has about 1900`);
 if (Number.isNaN(Date.parse(index.generatedAt))) fail(`generatedAt is not a date: ${index.generatedAt}`);
 if (index.commitSha && !/^[0-9a-f]{40}$/.test(index.commitSha)) fail(`commitSha looks wrong: ${index.commitSha}`);
 
@@ -49,6 +49,9 @@ for (const p of index.packages) {
   const d = shardFor(p.letter)[p.name];
   if (!d) fail(`${p.name}: no entry in details/${p.letter}.json`);
   else if (!Array.isArray(d.upstreams)) fail(`${p.name}: details missing upstreams`);
+  for (const k of ['unstableVersion', 'volatileVersion'] as const) {
+    if (p[k] !== undefined && !/^\S+-\d+$/.test(p[k]!)) fail(`${p.name}: bad ${k} ${p[k]}`);
+  }
   if (!Number.isInteger(p.release) || p.release < 1) fail(`${p.name}: bad release ${p.release}`);
   if (!Array.isArray(p.license)) fail(`${p.name}: license is not an array`);
 }

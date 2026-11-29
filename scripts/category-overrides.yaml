@@ -1,0 +1,184 @@
+# Hand-picked categories. The guesser in generate-index.ts (inferCategory) handles everything
+# not listed here; anything in this file wins over it. Run `pnpm generate-index` after editing.
+# Valid categories: Desktop, Development, Editors, Fonts, Games, Graphics, Languages, Libraries,
+# Multimedia, Networking, Security, System, Utilities (or Other to opt out of guessing).
+
+Utilities:
+  - aha
+  - asciidoc
+  - attr
+  - bash-completion
+  - bat
+  - bc
+  - bzip3
+  - codespell
+  - cpx
+  - dgop
+  - dust
+  - eza
+  - fd
+  - flyline
+  - gawk
+  - go-task
+  - help2man
+  - lolcat
+  - lsd
+  - phoronix-test-suite
+  - smartmontools
+  - socat
+  - tar
+  - texinfo
+  - tlrc
+  - uutils-coreutils
+  - which
+  - zk
+  - zoxide
+
+Development:
+  - cython
+  - extra-cmake-modules
+  - gobject-introspection
+  - git
+  - mariadb
+  - mercurial
+  - permissionstests
+  - sassc
+  - shader-slang
+  - slibtool
+  - swig
+
+System:
+  - genfstab
+  - kio-fuse
+  - lichen
+  - lichen-installer
+  - mdadm
+  - modemmanager
+  - monado
+  - envision
+  - moss-container
+  - os-info
+  - scx-scheds
+  - shared-mime-info
+  - spice
+  - spice-vdagent
+  - waydroid
+
+Security:
+  - cryptsetup
+  - kgpg
+  - malcontent
+  - p11-kit
+  - pcsclite
+  - pinentry
+  - sudo-rs
+
+Networking:
+  - akregator
+  - alligator
+  - halloy
+  - evolution-ews
+  - kio-gdrive
+  - ktorrent
+  - localsend
+  - nextcloud-client
+  - nfs-utils
+  - openvpn
+  - samba
+  - signal-desktop
+  - wgcf
+
+Multimedia:
+  - deepfilternet
+  - kasts
+  - kmix
+  - lsp-plugins
+  - phonon-backend-mpv
+  - plezy
+  - showtime
+  - vlc
+  - webrtc-audio-processing-2
+
+Graphics:
+  - graphviz
+  - openjph
+  - sane
+  - skanpage
+
+Games:
+  - gamescope-session-opengamepadui
+  - gamescope-session-steam
+  - gamescope-session-steam-plus
+  - opengamepadui-installer
+
+Desktop:
+  - akonadiconsole
+  - branding-aeryn-sway
+  - dolphin-plugins
+  - ewwii
+  - fcitx5-chinese-addons
+  - fcitx5-hangul
+  - fcitx5-lua
+  - fcitx5-m17n
+  - fcitx5-rime
+  - fcitx5-unikey
+  - flatpak-kcm
+  - francis
+  - ibus
+  - kalm
+  - kcharselect
+  - khelpcenter
+  - kio-extras
+  - kpkpass
+  - lokalize
+  - os-artwork
+  - papers
+  - qqc2-breeze-style
+  - qrca
+  - sddm-kcm
+  - serpent-artwork
+  - serpent-gnome-defaults
+  - wluma
+  - zanshin
+
+Libraries:
+  - aml
+  - coeurl
+  - cppjieba
+  - egl-gbm
+  - eglexternalplatform
+  - exempi
+  - fast-float
+  - gsound
+  - harfbuzz
+  - highway
+  - icu
+  - iso-codes
+  - jemalloc
+  - kdsingleapplication
+  - kitinerary
+  - ktextaddons
+  - level-zero
+  - lmdbxx
+  - lua-lpeg
+  - mesa-libclc
+  - mimalloc
+  - mozjs-128
+  - mozjs-140
+  - mpvqt
+  - ocl-icd
+  - re2
+  - signon-plugin-oauth2
+  - simde
+  - suitesparse
+  - talloc
+  - tinycdb
+  - tllist
+  - tpm2-tss
+  - utf8cpp
+  - wpebackend-fdo
+  - xcb-imdkit
+  - xcb-util-cursor
+  - xcb-util-image
+  - xcb-util-keysyms
+  - zlib-ng

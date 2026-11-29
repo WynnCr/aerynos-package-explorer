@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { router } from 'svelte-spa-router';
   import { packageStore } from '$lib/stores/packages.svelte';
   import type { SearchFilters } from '$lib/data/types';
   import { searchPackages, type ExtendedSortOrder } from '$lib/utils/search';
@@ -6,10 +7,14 @@
   import SearchBar from '$lib/components/search/SearchBar.svelte';
   import FilterPanel from '$lib/components/search/FilterPanel.svelte';
   import PackageCard from '$lib/components/package/PackageCard.svelte';
+  import { parseSearchState, serializeSearchState } from '$lib/utils/urlState';
 
-  let searchQuery = $state('');
-  let filters = $state<SearchFilters>({});
-  let sort = $state<ExtendedSortOrder>('relevance');
+  // Whatever follows "?" in the hash, e.g. #/?q=nano&category=Editors, restores the search on load
+  const initial = parseSearchState(router.querystring ?? '');
+
+  let searchQuery = $state(initial.query);
+  let filters = $state<SearchFilters>(initial.filters);
+  let sort = $state<ExtendedSortOrder>(initial.sort);
   let displayLimit = $state(50);
 
   let totalCount = $derived(packageStore.packages.length);
@@ -38,6 +43,15 @@
   );
 
   let visiblePackages = $derived(filteredList.slice(0, displayLimit));
+
+  // Keep the address bar in step with the search so a search can be shared or bookmarked.
+  // replaceState doesn't fire hashchange, so the router leaves the page alone and back still works.
+  $effect(() => {
+    const qs = serializeSearchState({ query: searchQuery, filters, sort });
+    const h = window.location.hash;
+    if (!qs && (h === '' || h === '#/')) return;
+    if (h === '' || h === '#/' || h.startsWith('#/?')) history.replaceState(null, '', `#/${qs ? '?' + qs : ''}`);
+  });
 
   function resetAll() {
     searchQuery = '';

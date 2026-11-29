@@ -53,6 +53,8 @@ export interface Package {
   recipeUrl: string;        // https://github.com/aerynOS/recipes/blob/main/<l>/<name>/stone.yaml
   rawUrl: string;           // https://raw.githubusercontent.com/aerynOS/recipes/main/<l>/<name>/stone.yaml
   category?: string;        // inferred category (not official metadata)
+  unstableVersion?: string; // "version-release" built in stream/unstable (what moss installs by default)
+  volatileVersion?: string; // same for stream/volatile
   channel?: ChannelType;    // 'both' (in unstable & volatile), 'volatile' (volatile only), 'recipe'
 }
 

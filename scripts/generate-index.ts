@@ -10,6 +10,7 @@
  *   pnpm generate-index --local path/to/recipes
  *   RECIPES_DIR=path/to/recipes pnpm generate-index
  *   pnpm generate-index --force              # skip the "index shrank" sanity check
+ *   pnpm generate-index --require-channels   # fail instead of warning if channels.json is missing (CI)
  *
  * The output is deterministic: same recipes commit + same channels.json gives
  * byte-identical files, so CI only commits when something real changed.
@@ -38,6 +39,7 @@ const MIN_SIZE_VS_PREVIOUS = 0.95;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PACKAGES_PATH = join(ROOT, 'static', 'data', 'packages.json');
+const OVERRIDES_PATH = join(ROOT, 'scripts', 'category-overrides.yaml');
 const DETAILS_DIR = join(ROOT, 'static', 'data', 'details');
 const CHANNELS_PATH = join(ROOT, 'static', 'data', 'channels.json');
 
@@ -275,6 +277,26 @@ function writeIfChanged(path: string, text: string): boolean {
   return true;
 }
 
+/**
+ * scripts/category-overrides.yaml maps category -> [recipe names]. Returns recipe -> category.
+ * Throws on unknown categories or a recipe listed twice, so typos can't silently do nothing.
+ */
+export function loadCategoryOverrides(path = OVERRIDES_PATH): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!existsSync(path)) return out;
+  const raw = (parseYaml(readFileSync(path, 'utf-8')) ?? {}) as Record<string, unknown>;
+  const known = new Set([...CATEGORY_RULES.map(r => r.category), 'Other']);
+  for (const [category, names] of Object.entries(raw)) {
+    if (!known.has(category)) throw new Error(`category-overrides.yaml: unknown category "${category}"`);
+    if (!Array.isArray(names)) throw new Error(`category-overrides.yaml: "${category}" must be a list`);
+    for (const name of names.map(String)) {
+      if (out.has(name)) throw new Error(`category-overrides.yaml: "${name}" is listed twice`);
+      out.set(name, category);
+    }
+  }
+  return out;
+}
+
 function git(cwd: string, ...args: string[]): string | null {
   try {
     return execFileSync('git', args, { cwd, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -286,6 +308,7 @@ function git(cwd: string, ...args: string[]): string | null {
 function main(): void {
   const args = process.argv.slice(2);
   const force = args.includes('--force');
+  const requireChannels = args.includes('--require-channels');
   const localIdx = args.indexOf('--local');
   let recipesDir = localIdx !== -1 ? args[localIdx + 1] : process.env.RECIPES_DIR;
   let tempClone: string | undefined;
@@ -301,15 +324,16 @@ function main(): void {
   }
 
   try {
-    run(recipesDir, force);
+    run(recipesDir, force, requireChannels);
   } finally {
     if (tempClone) rmSync(tempClone, { recursive: true, force: true });
   }
 }
 
-function run(recipesDir: string, force: boolean): void {
+function run(recipesDir: string, force: boolean, requireChannels: boolean): void {
   const packages: Package[] = [];
   const failures: string[] = [];
+  const overrides = loadCategoryOverrides();
 
   // typos/ holds real, shipped packages whose names are misspelled (oniguurma, uuutils-coreutils, ...)
   // and can't be renamed; they sit outside the <letter>/ sharding but are installable like any other.
@@ -324,13 +348,17 @@ function run(recipesDir: string, force: boolean): void {
         const letter = dir === 'typos' ? entry[0].toLowerCase() : dir;
         const pkg = parseStoneYaml(readFileSync(stonePath, 'utf-8'), entry, letter, dir);
         if (!pkg) throw new Error('parser returned null');
-        pkg.category = inferCategory(pkg);
+        pkg.category = overrides.get(pkg.name) ?? inferCategory(pkg);
         packages.push(pkg);
       } catch (e) {
         failures.push(`${dir}/${entry}: ${e instanceof Error ? e.message : e}`);
       }
     }
   }
+
+  const known = new Set(packages.map(p => p.name));
+  const stale = [...overrides.keys()].filter(n => !known.has(n));
+  if (stale.length) console.warn(`  category-overrides.yaml lists recipes that no longer exist: ${stale.join(', ')}`);
 
   // Codepoint order, not localeCompare: the result must not depend on the runner's locale.
   packages.sort((a, b) => cmpCodepoint(a.name, b.name));
@@ -350,10 +378,17 @@ function run(recipesDir: string, force: boolean): void {
   }
 
   // Which channels each package is in (written by scripts/fetch-channels.py)
-  const channels = readJson<{ volatilePackages?: string[]; unstablePackages?: string[] }>(CHANNELS_PATH);
+  const channels = readJson<{
+    volatilePackages?: string[]; unstablePackages?: string[];
+    volatileVersions?: Record<string, string>; unstableVersions?: Record<string, string>;
+  }>(CHANNELS_PATH);
   const vSet = new Set(channels?.volatilePackages ?? []);
   const uSet = new Set(channels?.unstablePackages ?? []);
-  if (!channels) console.warn('static/data/channels.json missing or unreadable; every package will be marked recipe-only.');
+  if (!channels) {
+    const msg = 'static/data/channels.json missing or unreadable; every package would be marked recipe-only.';
+    if (requireChannels) throw new Error(msg);
+    console.warn(msg);
+  }
 
   const classify = (names: string[]): Package['channel'] => {
     const inU = names.some(n => uSet.has(n));
@@ -365,6 +400,11 @@ function run(recipesDir: string, force: boolean): void {
   for (const pkg of packages) {
     for (const sub of pkg.packages ?? []) sub.channel = classify([sub.name]);
     pkg.channel = classify([pkg.name, ...(pkg.packages ?? []).map(s => s.name)]);
+    // "version-release" as built in each stream, keyed by recipe name (may be absent)
+    const u = channels?.unstableVersions?.[pkg.name];
+    const v = channels?.volatileVersions?.[pkg.name];
+    if (u) pkg.unstableVersion = u;
+    if (v) pkg.volatileVersion = v;
     counts[pkg.channel as keyof typeof counts]++;
   }
 
