@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Package } from '$lib/data/types';
+  import { formatDate, formatAbsoluteDate } from '$lib/utils/format';
   import { packageStore } from '$lib/stores/packages.svelte';
   import { compareStore } from '$lib/stores/compare.svelte';
   import { highlightMatches } from '$lib/utils/search';
@@ -109,6 +110,9 @@
         {#if pkg.category && pkg.category !== 'Other'}
           <span class="text-sm text-muted">{pkg.category}</span>
         {/if}
+        {#if pkg.lastModified}
+          <span class="text-sm text-muted" title={formatAbsoluteDate(pkg.lastModified)}>updated {formatDate(pkg.lastModified).toLowerCase()}</span>
+        {/if}
       </div>
       <p class="truncate text-sm text-muted">
         {@html highlightMatches(pkg.summary || pkg.description || '', searchQuery)}
@@ -137,6 +141,7 @@
       <p class="flex flex-wrap gap-x-3 text-xs text-muted">
         {#if pkg.category}<a class="hover:text-fg" href="#/categories/{encodeURIComponent(pkg.category)}">{pkg.category}</a>{/if}
         <span>{primaryLicense}</span>
+        {#if pkg.lastModified}<span title={formatAbsoluteDate(pkg.lastModified)}>updated {formatDate(pkg.lastModified).toLowerCase()}</span>{/if}
         {#if binaryOptions.length > 1}<span>{binaryOptions.length} binary packages</span>{/if}
         {#if pkg.toolchain && pkg.toolchain !== 'llvm'}<span>{pkg.toolchain}</span>{/if}
         {#if pkg.emul32}<span>emul32</span>{/if}

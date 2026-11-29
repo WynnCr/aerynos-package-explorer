@@ -11,7 +11,7 @@ import { writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { parseSearchState, serializeSearchState } from '../src/lib/utils/urlState.js';
-import { parseStoneYaml, inferCategory, splitPackage, loadCategoryOverrides } from './generate-index.js';
+import { parseStoneYaml, inferCategory, splitPackage, loadCategoryOverrides, parseGitDates } from './generate-index.js';
 
 // ============================================================
 // Minimal test harness
@@ -348,6 +348,15 @@ section('url search state');
   check('round trip', parseSearchState(serializeSearchState(state)), state);
   check('defaults serialize to nothing', serializeSearchState({ query: '  ', filters: { channel: 'all' }, sort: 'relevance' }), '');
   check('bad sort falls back', parseSearchState('sort=recently-added').sort, 'relevance');
+}
+
+section('git dates');
+{
+  const log = ['T 300', 'a/aaa/stone.yaml', 'T 200', 'b/bbb/stone.yaml', 'a/aaa/stone.yaml',
+               'T 100', 'a/aaa/stone.yaml', 'b/bbb/stone.yaml', 'c/ccc/stone.yaml', 'typos/ttt/stone.yaml', 'x/xxx/other.txt'].join('\n');
+  check('newest commit wins', [...parseGitDates(log, 99).entries()].sort(), [['aaa', 300], ['bbb', 200], ['ccc', 100], ['ttt', 100]]);
+  check('bulk commits are ignored when there is anything else', parseGitDates(log, 3).get('bbb'), 200);
+  check('bulk-only recipes fall back to the bulk date', parseGitDates(log, 3).get('ccc'), 100);
 }
 
 section('splitPackage');

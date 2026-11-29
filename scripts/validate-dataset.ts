@@ -49,6 +49,7 @@ for (const p of index.packages) {
   const d = shardFor(p.letter)[p.name];
   if (!d) fail(`${p.name}: no entry in details/${p.letter}.json`);
   else if (!Array.isArray(d.upstreams)) fail(`${p.name}: details missing upstreams`);
+  if (p.lastModified !== undefined && Number.isNaN(Date.parse(p.lastModified))) fail(`${p.name}: bad lastModified ${p.lastModified}`);
   for (const k of ['unstableVersion', 'volatileVersion'] as const) {
     if (p[k] !== undefined && !/^\S+-\d+$/.test(p[k]!)) fail(`${p.name}: bad ${k} ${p[k]}`);
   }

@@ -6,7 +6,7 @@
  * static/data/packages.json.
  *
  * Usage:
- *   pnpm generate-index                      # shallow-clones aerynOS/recipes into a temp dir
+ *   pnpm generate-index                      # clones aerynOS/recipes (history, no blobs) into a temp dir
  *   pnpm generate-index --local path/to/recipes
  *   RECIPES_DIR=path/to/recipes pnpm generate-index
  *   pnpm generate-index --force              # skip the "index shrank" sanity check
@@ -34,6 +34,8 @@ const GITHUB_BLOB_BASE = 'https://github.com/aerynOS/recipes/blob/main';
 
 /** Refuse to write if more than this share of recipes fail to parse. */
 const MAX_FAILURE_RATE = 0.01;
+/** A commit touching more recipes than this is a bulk change (reformat, rename sweep), not an update. */
+const BULK_COMMIT_THRESHOLD = 50;
 /** Refuse to write if the new index is smaller than this share of the old one. */
 const MIN_SIZE_VS_PREVIOUS = 0.95;
 
@@ -297,6 +299,53 @@ export function loadCategoryOverrides(path = OVERRIDES_PATH): Map<string, string
   return out;
 }
 
+/**
+ * Parse `git log --format='T %ct' --name-only` output (newest first) into recipe -> unix time of the
+ * last commit that touched its stone.yaml. Bulk commits are ignored unless a recipe has nothing else.
+ */
+export function parseGitDates(log: string, bulkThreshold = BULK_COMMIT_THRESHOLD): Map<string, number> {
+  const real = new Map<string, number>();
+  const bulk = new Map<string, number>();
+  const flush = (ts: number, names: string[]) => {
+    const target = names.length > bulkThreshold ? bulk : real;
+    for (const n of names) if (!target.has(n)) target.set(n, ts); // newest first: keep the first seen
+  };
+  let ts = 0;
+  let names: string[] = [];
+  for (const line of log.split('\n')) {
+    if (line.startsWith('T ')) {
+      if (names.length) flush(ts, names);
+      ts = Number(line.slice(2));
+      names = [];
+    } else if (line.endsWith('/stone.yaml')) {
+      const parts = line.split('/'); // <letter>/<name>/stone.yaml or typos/<name>/stone.yaml
+      if (parts.length === 3) names.push(parts[1]);
+    }
+  }
+  if (names.length) flush(ts, names);
+  for (const [n, t] of bulk) if (!real.has(n)) real.set(n, t);
+  return real;
+}
+
+/** Last-commit time per recipe, or an empty map if the clone has no usable history (shallow). */
+function recipeDates(recipesDir: string): Map<string, number> {
+  if (git(recipesDir, 'rev-parse', '--is-shallow-repository') !== 'false') {
+    console.warn('Recipes clone is shallow or not a git repo; "updated" dates will be missing.');
+    return new Map();
+  }
+  try {
+    const log = execFileSync(
+      'git',
+      ['-c', 'diff.renames=false', 'log', '--no-renames', '--format=T %ct', '--name-only', '--', ':(glob)*/*/stone.yaml'],
+      { cwd: recipesDir, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    return parseGitDates(log);
+  } catch (e) {
+    console.warn(`Could not read recipe history (${e instanceof Error ? e.message : e}); "updated" dates will be missing.`);
+    return new Map();
+  }
+}
+
 function git(cwd: string, ...args: string[]): string | null {
   try {
     return execFileSync('git', args, { cwd, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -316,7 +365,8 @@ function main(): void {
   if (!recipesDir) {
     tempClone = mkdtempSync(join(tmpdir(), 'aerynos-recipes-'));
     console.log(`Cloning ${REPO_URL} into ${tempClone}`);
-    execFileSync('git', ['clone', '--depth', '1', '--quiet', REPO_URL, tempClone], { stdio: 'inherit' });
+    // Full history without file contents: cheap to fetch, and gives per-recipe commit dates
+    execFileSync('git', ['clone', '--filter=blob:none', '--quiet', REPO_URL, tempClone], { stdio: 'inherit' });
     recipesDir = tempClone;
   }
   if (!existsSync(recipesDir)) {
@@ -334,6 +384,7 @@ function run(recipesDir: string, force: boolean, requireChannels: boolean): void
   const packages: Package[] = [];
   const failures: string[] = [];
   const overrides = loadCategoryOverrides();
+  const dates = recipeDates(recipesDir);
 
   // typos/ holds real, shipped packages whose names are misspelled (oniguurma, uuutils-coreutils, ...)
   // and can't be renamed; they sit outside the <letter>/ sharding but are installable like any other.
@@ -403,6 +454,8 @@ function run(recipesDir: string, force: boolean, requireChannels: boolean): void
     // "version-release" as built in each stream, keyed by recipe name (may be absent)
     const u = channels?.unstableVersions?.[pkg.name];
     const v = channels?.volatileVersions?.[pkg.name];
+    const when = dates.get(pkg.name);
+    if (when) pkg.lastModified = new Date(when * 1000).toISOString();
     if (u) pkg.unstableVersion = u;
     if (v) pkg.volatileVersion = v;
     counts[pkg.channel as keyof typeof counts]++;

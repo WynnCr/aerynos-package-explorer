@@ -58,6 +58,15 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
         run: pnpm run build
 
+      - name: Install browser for the smoke test
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Smoke test the built site
+        # Real Chromium through search, package pages, categories and an accessibility audit
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: pnpm smoke
+
       - name: Upload artifact for GitHub Pages
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:

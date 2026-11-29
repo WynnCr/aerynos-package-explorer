@@ -1,6 +1,6 @@
 import type { SearchFilters } from '$lib/data/types';
 
-export type SortKey = 'relevance' | 'name-asc' | 'name-desc';
+export type SortKey = 'relevance' | 'name-asc' | 'name-desc' | 'recently-updated';
 
 export interface SearchState {
   query: string;
@@ -9,7 +9,7 @@ export interface SearchState {
 }
 
 const FILTER_KEYS = ['license', 'category', 'letter', 'toolchain', 'channel', 'stream'] as const;
-const SORTS: SortKey[] = ['relevance', 'name-asc', 'name-desc'];
+const SORTS: SortKey[] = ['relevance', 'name-asc', 'name-desc', 'recently-updated'];
 
 /** Parse "q=nano&category=Editors" (with or without a leading "?"). Unknown or empty keys are ignored. */
 export function parseSearchState(qs: string): SearchState {

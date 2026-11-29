@@ -1,7 +1,16 @@
-# Actions in the workflow are pinned by commit SHA; this opens a PR when a new release is out.
+# Actions in the workflow are pinned by commit SHA, so a new release arrives as a PR.
+# npm updates are grouped so there is one PR a week instead of one per package.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      all-npm:
+        patterns: ["*"]

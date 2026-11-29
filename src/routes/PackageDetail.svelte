@@ -433,7 +433,8 @@
               ['Release', String(pkg.release)],
               ['Directory', `recipes/${pkg.letter}/${pkg.name}/`],
               ['Toolchain', pkg.toolchain || 'llvm'],
-              ['emul32', pkg.emul32 ? 'yes' : 'no']
+              ['emul32', pkg.emul32 ? 'yes' : 'no'],
+              ['Recipe updated', pkg.lastModified ? pkg.lastModified.slice(0, 10) : 'unknown']
             ] as [k, v]}
               <div class="flex justify-between gap-3 py-1.5">
                 <dt class="text-muted">{k}</dt>

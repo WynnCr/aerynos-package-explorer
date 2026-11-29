@@ -82,6 +82,10 @@ export function sortPackages(packages: Package[], sort: ExtendedSortOrder): Pack
       return result.sort((a, b) => a.name.localeCompare(b.name));
     case 'name-desc':
       return result.sort((a, b) => b.name.localeCompare(a.name));
+    case 'recently-updated':
+      // Newest first; recipes with no known date go last, then by name
+      return result.sort((a, b) =>
+        (b.lastModified ?? '').localeCompare(a.lastModified ?? '') || a.name.localeCompare(b.name));
     case 'relevance':
     default:
       return result;

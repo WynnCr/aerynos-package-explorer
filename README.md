@@ -51,12 +51,16 @@ Other commands:
 pnpm build            # production build into dist/
 pnpm check            # svelte-check / type check
 pnpm test             # parser, categories and stone.index reader tests
+pnpm smoke            # browser test of the built site (run pnpm build first; needs
+                      # `pnpm exec playwright install chromium` once)
 pnpm generate-index   # rebuild static/data/packages.json and details/
 pnpm validate-dataset # sanity-check the generated files
 ```
 
-`generate-index` shallow-clones aerynOS/recipes into a temp directory (needs `git`). To use a
-clone you already have: `pnpm generate-index --local path/to/recipes` or `RECIPES_DIR=...`.
+`generate-index` clones aerynOS/recipes into a temp directory (full history, no file contents, so it
+is quick; needs `git`). The history gives each recipe its "updated" date. To use a clone you
+already have: `pnpm generate-index --local path/to/recipes` or `RECIPES_DIR=...`; dates are only
+available if that clone isn't shallow.
 The output is deterministic, so running it twice on the same commit changes nothing. It refuses
 to write if more than 1% of recipes fail to parse or the index shrinks by more than 5%
 (`--force` overrides the second check).
@@ -69,7 +73,7 @@ unstable-stream versions.
 ## Deployment
 
 `.github/workflows/update-index.yml` runs every 4 hours (at :17 UTC), on pushes to `main`, and on
-demand. It type-checks, runs the tests, fetches the data, builds the site and publishes it to
+demand. It type-checks, runs the tests, fetches the data, builds the site, smoke-tests it in a real browser and publishes it to
 GitHub Pages (Settings → Pages → Source: GitHub Actions). Actions are pinned by commit SHA;
 Dependabot opens a PR when one has a new release.
 

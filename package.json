@@ -12,6 +12,7 @@
     "generate-index": "tsx scripts/generate-index.ts",
     "test-parser": "tsx scripts/test-parser.ts",
     "test": "tsx scripts/test-parser.ts && python3 scripts/test_stone_index.py",
+    "smoke": "node scripts/smoke-test.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.app.json",
     "validate-dataset": "tsx scripts/validate-dataset.ts"
   },
@@ -20,6 +21,8 @@
     "@tsconfig/svelte": "^5.0.9",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.6.6",
+    "axe-core": "4.10.2",
+    "playwright": "1.63.0",
     "svelte-check": "^4.7.8",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
