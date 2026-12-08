@@ -17,23 +17,23 @@
     "validate-dataset": "tsx scripts/validate-dataset.ts"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^26.6.6",
-    "axe-core": "4.10.2",
-    "playwright": "1.63.0",
-    "svelte-check": "^4.7.8",
+    "@types/node": "^26.6.11",
+    "axe-core": "4.14.1",
+    "playwright": "1.65.2",
+    "svelte-check": "^4.7.9",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.3",
-    "vite": "^8.3.8"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "fuse.js": "^7.5.0",
-    "js-yaml": "^4.1.0",
+    "js-yaml": "^5.5.0",
     "lucide-svelte": "^1.0.1",
-    "svelte": "^5.57.3",
+    "svelte": "^5.60.2",
     "svelte-spa-router": "^5.1.1",
     "tailwindcss": "^4.3.5"
   }
